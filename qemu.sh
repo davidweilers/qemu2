@@ -32,16 +32,25 @@ sudo mount -o loop,offset=$(($SD_FDISK_1*512)) $SDCARD $BOOT
 cp $BOOT/kernel*.img .
 # cd $DIR
 # tree
-bash
+# bash
 cp $BOOT/*rpi*.dtb .
 cp $BOOT/*zero*.dtb .
 # cp $BOOT/bcm2708-rpi-zero.dtb .
 sudo umount $BOOT
 ls -al
-# sudo mount -o loop,offset=$(($SD_FDISK_2*512)) $SDCARD $ROOTFS
-# sudo umount $ROOTFS
 
-exit
+sudo mount -o loop,offset=$(($SD_FDISK_2*512)) $SDCARD $ROOTFS
+cd $ROOTFS
+# openssl passwd -6 | sudo tee userconf.txt
+ls -al
+
+cd ${DIR}
+sleep 1
+sudo umount $ROOTFS
+
+cd $DIR
+
+# exit
 qemu=(
 	-M versatilepb
 	-sd $SDCARD
