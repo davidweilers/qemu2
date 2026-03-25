@@ -4,13 +4,18 @@ DIR=$(dirname $(readlink -f $0))
 BOOT=/mnt/boot
 ROOTFS=/mnt/rootfs
 SDCARD=sd-card.img
-RPI_DTB=rpi-codeczero.dtbo
+URL_IMG=https://downloads.raspberrypi.com/raspios_oldstable_lite_armhf/images/raspios_oldstable_lite_armhf-2025-11-24/2025-11-24-raspios-bookworm-armhf-lite.img.xz
+IMG=2025-11-24-raspios-bookworm-armhf-lite.img
 echo "DIR: $DIR"
 # rm -f $SDCARD
 
 if [ ! -f $SDCARD ]; then
+	if [ ! -f $IMG ]; then
+		wget $URL_IMG
+		unxz $IMG.xz
+	fi
 	# cp 2025-12-04-raspios-trixie-armhf-lite.img $SDCARD
-	cp 2025-11-24-raspios-bookworm-armhf-lite.img $SDCARD
+	cp $IMG $SDCARD
 	qemu-img resize $SDCARD 4G
 fi
 
@@ -35,17 +40,24 @@ cp $BOOT/kernel*.img .
 # bash
 cp $BOOT/*rpi*.dtb .
 cp $BOOT/*zero*.dtb .
-# cp $BOOT/bcm2708-rpi-zero.dtb .
-sudo umount $BOOT
+# cat $BOOT/
+cd $BOOT
+# sudo touch ssh
+# PASS=$(openssl passwd -6)
+# echo 'pi:$6$v.N0CZelyPzePvDj$dFeDbdbSl8LIA2wojo9iDIGxwkEVpzSS3uZ70NF0VjGdqoELjlFys12XPpv0WAG4lJsW5h4.I3EcUia1MfqU5.' | sudo tee userconf.txt
+# bash
 ls -al
+# cat userconf.txt
+# cp $BOOT/bcm2708-rpi-zero.dtb .
+cd ${DIR}
+sudo umount $BOOT
 
+# exit
 sudo mount -o loop,offset=$(($SD_FDISK_2*512)) $SDCARD $ROOTFS
 cd $ROOTFS
-# openssl passwd -6 | sudo tee userconf.txt
 ls -al
-
+# bash
 cd ${DIR}
-sleep 1
 sudo umount $ROOTFS
 
 cd $DIR
@@ -81,6 +93,11 @@ qemu=(
 	# -append "console=ttyAMA0 ro root=/dev/mmcblk0p2 rootwait loglevel=8 earlyprintk=serial,ttyAMA0"
 	# -m 512M
 	# -smp 1
+	# -device virtio-net-pci,netdev=mynet
+	# -netdev user,id=mynet,hostfwd=tcp::2222-:22
+	# -device virtio-net-pci,netdev=mynet
+	-netdev user,id=mynet0
+	-device virtio-net-device,netdev=mynet0
 	-no-reboot
 	-no-shutdown
 	-nographic
